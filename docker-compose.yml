@@ -1,0 +1,29 @@
+version: '3.8'
+
+services:
+  auth-gateway:
+    build: .
+    container_name: mattermost-ldap-gateway
+    ports:
+      - "8000:8000"
+    environment:
+      - SECRET_KEY=${SECRET_KEY}
+      - DEBUG=${DEBUG:-False}
+      - ALLOWED_HOSTS=${ALLOWED_HOSTS:-*}
+      - LDAP_SERVER_URI=${LDAP_SERVER_URI}
+      - LDAP_BASE_DN=${LDAP_BASE_DN}
+      - LDAP_BIND_DN=${LDAP_BIND_DN}
+      - LDAP_BIND_PASSWORD=${LDAP_BIND_PASSWORD}
+      - OAUTH_CLIENT_ID=${OAUTH_CLIENT_ID}
+      - OAUTH_CLIENT_SECRET=${OAUTH_CLIENT_SECRET}
+      - OAUTH_TOKEN_EXPIRY=${OAUTH_TOKEN_EXPIRY:-3600}
+    volumes:
+      - ./db.sqlite3:/app/db.sqlite3
+      - ./staticfiles:/app/staticfiles
+    restart: unless-stopped
+    networks:
+      - mattermost-network
+
+networks:
+  mattermost-network:
+    driver: bridge
